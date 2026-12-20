@@ -1,9 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, ExternalLink } from 'lucide-react'
-import Navigation from '../../components/Navigation'
+import PageShell from '../../components/PageShell'
 import CTA from '../../components/CTA'
-import Footer from '../../components/Footer'
-import Particles from '../../components/Particles'
 
 export const metadata = {
   title: 'VSNY Van Lines — GrowIQ Case Study',
@@ -53,15 +51,13 @@ const OUTCOMES = [
   },
   {
     title: 'Live on their own domain, running',
-    body: 'Delivered, migrated and handed over working — with the infrastructure in place for lead automation when they want it.',
+    body: 'Delivered, migrated and handed over working — with lead capture already flowing into their CRM, ready for automation when they want it.',
   },
 ]
 
 export default function VsnyVanLinesCaseStudy() {
   return (
-    <>
-      <Particles />
-      <Navigation />
+    <PageShell footer>
       <main style={{ paddingTop: 100, paddingBottom: 60 }}>
         <article style={{ padding: '40px 24px', position: 'relative' }}>
           <div style={{
@@ -194,17 +190,17 @@ export default function VsnyVanLinesCaseStudy() {
                   Next step
                 </div>
                 <div className="serif" style={{ fontSize: 20, fontWeight: 800, color: 'rgba(199,214,255,.95)', lineHeight: 1.35 }}>
-                  Want the same foundation for your business?
+                  Want the same for your business?
                 </div>
               </div>
-              <Link href="/contact?mode=call" style={{
+              <Link href="/book" style={{
                 padding: '15px 26px', borderRadius: 12, fontSize: 14, fontWeight: 800, color: '#fff',
                 background: 'linear-gradient(135deg, rgba(0,232,123,.18), rgba(0,180,216,.18))',
                 border: '1px solid rgba(0,232,123,.45)',
                 boxShadow: '0 0 30px rgba(0,232,123,.15)',
                 display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none',
               }}>
-                Book a discovery call <ArrowRight size={16} />
+                Book a call <ArrowRight size={16} />
               </Link>
             </div>
           </div>
@@ -217,7 +213,6 @@ export default function VsnyVanLinesCaseStudy() {
         </article>
       </main>
       <CTA />
-      <Footer />
-    </>
+    </PageShell>
   )
 }

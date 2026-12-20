@@ -1,23 +1,34 @@
-import type { Metadata } from 'next'
-import { Inter, Playfair_Display } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import Preloader from './components/Preloader'
 
-const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
-})
-
-const playfair = Playfair_Display({
-  variable: '--font-playfair',
-  subsets: ['latin'],
-  weight: ['400', '700', '800', '900'],
-})
+const description =
+  'GrowIQ builds AI workers for small service businesses: the front desk, the follow-up, the admin, for a fraction of what it costs to hire a person. Custom builds scoped on a call.'
 
 export const metadata: Metadata = {
-  title: 'GrowIQ Digital - AI Agents for Local Businesses',
-  description: 'Full AI workforce that handles reception, sales, follow-up, scheduling, support, reviews, content, social media, reporting, and marketing. Never miss a lead again.',
+  metadataBase: new URL('https://growiq.digital'),
+  title: 'GrowIQ Digital | AI workers for service businesses',
+  description,
+  openGraph: {
+    title: 'GrowIQ Digital | AI workers for service businesses',
+    description,
+    url: 'https://growiq.digital',
+    siteName: 'GrowIQ Digital',
+    type: 'website',
+  },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#050810',
+  width: 'device-width',
+  initialScale: 1,
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'GrowIQ Digital',
+  url: 'https://growiq.digital',
+  description,
 }
 
 export default function RootLayout({
@@ -26,16 +37,14 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Playfair+Display:wght@400;700;800;900&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;700;800;900&display=swap" rel="stylesheet" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body>
-        <Preloader />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   )
 }

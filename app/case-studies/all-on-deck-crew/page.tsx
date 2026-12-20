@@ -1,14 +1,12 @@
 import Link from 'next/link'
 import { ArrowRight, ExternalLink } from 'lucide-react'
-import Navigation from '../../components/Navigation'
+import PageShell from '../../components/PageShell'
 import CTA from '../../components/CTA'
-import Footer from '../../components/Footer'
-import Particles from '../../components/Particles'
 
 export const metadata = {
   title: 'All On Deck Crew — GrowIQ Case Study',
   description:
-    'From scattered to operational. How GrowIQ built the digital foundation for a recruitment business — custom website, applicant intake, admin dashboard, and Google Workspace.',
+    'From scattered to operational. How GrowIQ built the website, applicant intake and admin portal for a recruitment business — custom website, applicant intake, admin portal, and Google Workspace.',
 }
 
 const BUILT = [
@@ -21,15 +19,15 @@ const BUILT = [
     body: 'One front door for applications. Candidates submit through the site and land in a single, structured pipeline instead of scattered DMs and inboxes.',
   },
   {
-    title: 'Admin dashboard for managing candidates in one place',
-    body: 'Owner-facing dashboard to review, sort, and follow up on applicants without juggling spreadsheets or external tools.',
+    title: 'Admin portal for managing candidates in one place',
+    body: 'Owner-facing portal to review, sort, and follow up on applicants without juggling spreadsheets or external tools.',
   },
   {
     title: 'Google Workspace setup on a real domain',
-    body: 'Team email moved off personal accounts and onto a branded domain. Looks the part, runs cleanly, scales with hiring.',
+    body: 'Team email moved off personal accounts and onto a branded domain. Looks the part, runs cleanly, and grows with hiring.',
   },
   {
-    title: 'Domain and infrastructure handled end-to-end',
+    title: 'Domain and hosting handled end-to-end',
     body: 'Domain, hosting, DNS, email — set up and handed over working. No loose ends.',
   },
 ]
@@ -44,20 +42,18 @@ const OUTCOMES = [
     body: 'No more fragmented channels. Applications flow through a single intake path the team can actually operate against.',
   },
   {
-    title: 'Centralized operations: website, intake, admin, and email all on one foundation',
-    body: 'Everything sits on the same foundation. One place to log in, one source of truth, one operating posture.',
+    title: 'Centralized operations: website, intake, admin, and email in one place',
+    body: 'Everything works together. One place to log in, one source of truth, one operating posture.',
   },
   {
     title: 'Room to grow: ready for the next layer of automation when needed',
-    body: 'The base is in place. When the business is ready, AI agents and deeper automation plug into infrastructure that already exists.',
+    body: 'The base is in place. When the business is ready, AI agents and deeper automation can plug into the systems that already exist.',
   },
 ]
 
 export default function AllOnDeckCrewCaseStudy() {
   return (
-    <>
-      <Particles />
-      <Navigation />
+    <PageShell footer>
       <main style={{ paddingTop: 100, paddingBottom: 60 }}>
         <article style={{ padding: '40px 24px', position: 'relative' }}>
           <div style={{
@@ -85,7 +81,7 @@ export default function AllOnDeckCrewCaseStudy() {
                 All On Deck Crew — <span className="gradient-text">From scattered to operational.</span>
               </h1>
               <p style={{ fontSize: 17, color: 'rgba(199,214,255,.65)', lineHeight: 1.7, maxWidth: 760, margin: 0 }}>
-                A recruitment business needed credibility online and a real way to handle applicants. We built the foundation.
+                A recruitment business needed credibility online and a real way to handle applicants. We built the system.
               </p>
             </div>
 
@@ -99,7 +95,7 @@ export default function AllOnDeckCrewCaseStudy() {
               </div>
               <div style={{ padding: '18px 20px', borderRadius: 16, background: 'rgba(10,16,38,.5)', border: '1px solid rgba(255,255,255,.05)' }}>
                 <div style={{ fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase' as const, color: 'rgba(199,214,255,.4)', fontWeight: 700, marginBottom: 6 }}>Engagement</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: 'rgba(199,214,255,.9)' }}>Foundation build</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'rgba(199,214,255,.9)' }}>Website and admin build</div>
               </div>
               <div style={{ padding: '18px 20px', borderRadius: 16, background: 'rgba(10,16,38,.5)', border: '1px solid rgba(255,255,255,.05)' }}>
                 <div style={{ fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase' as const, color: 'rgba(199,214,255,.4)', fontWeight: 700, marginBottom: 6 }}>Live at</div>
@@ -118,10 +114,10 @@ export default function AllOnDeckCrewCaseStudy() {
                 The problem
               </div>
               <h2 className="serif" style={{ fontSize: 'clamp(22px, 2.8vw, 30px)', fontWeight: 800, lineHeight: 1.25, marginBottom: 16 }}>
-                A working business operating without the digital infrastructure to support it.
+                A working business operating without the digital systems to support it.
               </h2>
               <p style={{ fontSize: 16, color: 'rgba(199,214,255,.7)', lineHeight: 1.85, margin: 0 }}>
-                All On Deck Crew was running recruitment without the digital infrastructure to support it. No real website to send candidates or clients to. Applications were coming in through fragmented channels with no central place to review, sort, or follow up. The business looked older than it was, and operations slowed down every time an applicant batch hit.
+                All On Deck Crew was running recruitment without the digital systems to support it. No real website to send candidates or clients to. Applications were coming in through fragmented channels with no central place to review, sort, or follow up. The business looked older than it was, and operations slowed down every time an applicant batch hit.
               </p>
             </section>
 
@@ -131,7 +127,7 @@ export default function AllOnDeckCrewCaseStudy() {
                 What we built
               </div>
               <h2 className="serif" style={{ fontSize: 'clamp(22px, 2.8vw, 30px)', fontWeight: 800, lineHeight: 1.25, marginBottom: 20 }}>
-                One foundation. Wired end to end.
+                One system. Wired end to end.
               </h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
                 {BUILT.map((b, i) => (
@@ -190,17 +186,17 @@ export default function AllOnDeckCrewCaseStudy() {
                   Next step
                 </div>
                 <div className="serif" style={{ fontSize: 20, fontWeight: 800, color: 'rgba(199,214,255,.95)', lineHeight: 1.35 }}>
-                  Want the same foundation for your business?
+                  Want the same for your business?
                 </div>
               </div>
-              <Link href="/contact?mode=call" style={{
+              <Link href="/book" style={{
                 padding: '15px 26px', borderRadius: 12, fontSize: 14, fontWeight: 800, color: '#fff',
                 background: 'linear-gradient(135deg, rgba(0,232,123,.18), rgba(0,180,216,.18))',
                 border: '1px solid rgba(0,232,123,.45)',
                 boxShadow: '0 0 30px rgba(0,232,123,.15)',
                 display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none',
               }}>
-                Book a discovery call <ArrowRight size={16} />
+                Book a call <ArrowRight size={16} />
               </Link>
             </div>
           </div>
@@ -213,7 +209,6 @@ export default function AllOnDeckCrewCaseStudy() {
         </article>
       </main>
       <CTA />
-      <Footer />
-    </>
+    </PageShell>
   )
 }

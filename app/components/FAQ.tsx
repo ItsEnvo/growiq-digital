@@ -3,64 +3,40 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 
-const faqs = [
-  { q: 'Who is GrowIQ for?', a: 'Small to medium-sized businesses that already have revenue and need a real digital foundation — better websites, dashboards, systems, and AI. We work horizontally across industries; we are not a single-vertical agency.' },
-  { q: 'What does the website build include?', a: 'A premium conversion-focused website, lead capture and inquiry routing, domain, DNS, hosting setup, a connection into your GrowIQ platform, and 30 days of post-launch support. The Standard Website is $1,500 one-time; Premium Builds with custom design and advanced integrations run $3,000 to $5,000.' },
-  { q: 'How long does it take?', a: 'Most websites are live within 5 to 7 business days from kickoff. Advanced automations and AI systems are configured in parallel or as a follow-on.' },
-  { q: 'What do the monthly plans include?', a: 'Foundation ($197/mo) covers hosting, maintenance, your branded platform with CRM, pipeline and calendar, lead capture in one inbox, and email support. Growth ($497/mo) adds missed-call text-back, AI lead follow-up, automated review requests, email and SMS campaigns, online booking, and a monthly performance report. Scale ($997/mo) adds an AI voice agent, advanced automations, and done-with-you growth planning.' },
-  { q: 'What is the Dedicated AI Workforce?', a: 'Your own team of AI employees — reception, sales, follow-up, and operations — deployed on secure, private infrastructure built for your business and trained on your brand, services, and workflows. They work across phone, SMS, email, chat, and social, around the clock, and hand off to your team when a human is needed. Setup starts at $2,500, then a custom monthly scoped to the agents you need.' },
-  { q: 'What counts as a custom AI system?', a: 'A custom AI system is an AI employee or workflow built specifically for your business — sales assistants, content engines, support assistants, executive assistants, operations agents, knowledge bases, and more. Scoped and priced per build.' },
-  { q: 'Do I have to be technical?', a: 'No. The foundation is built, configured, and handed over. The dashboard is designed for the owner, not the developer. We handle the underlying work.' },
-  { q: 'Can I cancel anytime?', a: 'Monthly plans are month to month. No long-term contracts. The website build is a one-time engagement and the work, accounts, and assets stay with you.' },
+export const FAQS = [
+  { q: 'Who is GrowIQ for?', a: 'Service businesses that get customers by phone or form and have the capacity to take more work. We work by business shape, not by industry. If the owner is still doing admin personally, or paying someone to, an AI worker is likely worth a conversation.' },
+  { q: 'Is the AI worker a ready-made product?', a: 'No. Each AI worker is a custom build for your business, scoped with you on a call. We agree what job it does, where your leads arrive and how it hands off to your team before anything is built.' },
+  { q: 'What does an AI worker do?', a: 'It takes on a job you would otherwise hire for: answering inbound leads, following up until they book or say no, booking appointments, and handling intake and admin. Your website and CRM are included in the delivery.' },
+  { q: 'Which channels does it work on?', a: 'Phone, text, web chat, and Instagram and Facebook DMs. We choose the channels where your leads already show up. It only replies to people who contact you. It does not cold-message strangers.' },
+  { q: 'What does it cost?', a: 'AI Worker starts at $2,500 setup plus $997 a month. AI Team starts at $10,000 for the build plus $1,500 a month. Website + Care Plan starts at $1,500 plus $197 a month. Final pricing is set after we scope the work on a call.' },
+  { q: 'What is the difference between an AI Worker and an AI Team?', a: 'An AI Worker is one custom AI doing one job, built for businesses with 1 to 20 employees. An AI Team is a coordinated set of agents across intake, sales, ops and support that hand work to each other, built for larger businesses or several departments.' },
+  { q: 'What does the Website + Care Plan include?', a: 'A conversion-focused website, lead capture wired into a CRM, hosting, maintenance and support. The care plan is included by default.' },
+  { q: 'Do I have to be technical?', a: 'No. We design it, build it and hand it over working. You tell us how your business runs.' },
 ]
 
 export default function FAQ() {
-  const [openIdx, setOpenIdx] = useState<number | null>(null)
-
+  const [open, setOpen] = useState<number | null>(0)
   return (
-    <section id="faq" style={{ padding: '100px 24px' }}>
-      <div style={{ maxWidth: 700, margin: '0 auto' }}>
-        <div style={{ textAlign: 'center' as const, marginBottom: 56 }}>
-          <div style={{ fontSize: 10, letterSpacing: '.3em', textTransform: 'uppercase' as const, color: 'rgba(0,232,123,.6)', fontWeight: 700, marginBottom: 12 }}>
-            FAQ
-          </div>
-          <h2 className="serif" style={{ fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 800 }}>
-            Common <span className="gradient-text">Questions</span>
-          </h2>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column' as const, gap: 8 }}>
-          {faqs.map((faq, i) => (
-            <div key={i} style={{
-              borderRadius: 16, overflow: 'hidden',
-              border: '1px solid rgba(255,255,255,.05)',
-              background: openIdx === i ? 'rgba(255,255,255,.02)' : 'transparent',
-              transition: 'background .2s',
-            }}>
-              <button
-                onClick={() => setOpenIdx(openIdx === i ? null : i)}
-                style={{
-                  width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  padding: '18px 20px', textAlign: 'left' as const,
-                  fontSize: 14, fontWeight: 700, color: '#fff', background: 'none', border: 'none',
-                }}
-              >
-                <span style={{ paddingRight: 16 }}>{faq.q}</span>
-                <ChevronDown size={16} style={{
-                  color: 'rgba(199,214,255,.3)', flexShrink: 0,
-                  transition: 'transform .2s',
-                  transform: openIdx === i ? 'rotate(180deg)' : 'rotate(0)',
-                }} />
-              </button>
-              {openIdx === i && (
-                <div style={{ padding: '0 20px 18px' }}>
-                  <p style={{ fontSize: 14, color: 'rgba(199,214,255,.5)', lineHeight: 1.8, margin: 0 }}>{faq.a}</p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+    <div style={{ maxWidth: 760, margin: '0 auto' }}>
+      <div style={{ textAlign: 'center', marginBottom: 36 }}>
+        <div className="gq-kicker">FAQ</div>
+        <h2 className="gq-h2">Common <span className="gradient-text">questions</span></h2>
       </div>
-    </section>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {FAQS.map((f, i) => (
+          <div key={f.q} className="gq-glass" style={{ overflow: 'hidden', borderRadius: 16 }}>
+            <button
+              onClick={() => setOpen(open === i ? null : i)}
+              aria-expanded={open === i}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '18px 22px', textAlign: 'left', color: '#fff', fontSize: 16, fontWeight: 600 }}
+            >
+              {f.q}
+              <ChevronDown size={18} aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .3s', transform: open === i ? 'rotate(180deg)' : 'none', color: 'rgba(0,232,123,.8)' }} />
+            </button>
+            {open === i && <p style={{ padding: '0 22px 20px', fontSize: 15, lineHeight: 1.75, color: 'rgba(205,218,255,.7)' }}>{f.a}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }

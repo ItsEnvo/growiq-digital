@@ -8,8 +8,8 @@ export default function ContactClient() {
   const mode = (sp.get("mode") || "audit").toLowerCase();
 
   const title = useMemo(() => {
-    if (mode === "call") return "Book a Call";
-    return "Free Audit";
+    if (mode === "call") return "Book a call";
+    return "Get in touch";
   }, [mode]);
 
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -47,39 +47,34 @@ export default function ContactClient() {
   }
 
   return (
-    <>
-      <section className="hud-card p-7">
-        <div className="hud-kicker">Contact</div>
-        <h1 className="mt-3 hud-title">{title}</h1>
-        <p className="mt-4 max-w-2xl text-zinc-200/85">
-          This is local-first capture (stored in the repo). No outbound sending happens automatically.
+    <div className="contact-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 28 }}>
+      <section>
+        <div className="gq-kicker">Contact</div>
+        <h1 className="gq-h" style={{ fontSize: "clamp(34px, 5vw, 52px)" }}>{title}</h1>
+        <p className="gq-p" style={{ marginTop: 18 }}>
+          Tell us the job you would otherwise hire for. We review every message and reply with the fastest next step.
         </p>
+        <ul style={{ listStyle: "none", marginTop: 24, display: "flex", flexDirection: "column", gap: 10, fontSize: 15, color: "rgba(205,218,255,.7)" }}>
+          <li>1. We review what you send.</li>
+          <li>2. We reply with the fastest next step.</li>
+          <li>3. If it is a fit, we book a call and scope the build.</li>
+        </ul>
       </section>
 
-      <section className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="hud-card p-6">
-          <div className="hud-kicker">What happens next</div>
-          <div className="mt-4 space-y-2 text-sm text-zinc-200/80">
-            <div>• We review your intake.</div>
-            <div>• We reply with the fastest next step.</div>
-            <div>• If it’s a fit, we book a call and build.</div>
-          </div>
-        </div>
-
-        <div className="hud-card p-6">
-          <form className="space-y-3" onSubmit={onSubmit}>
-            <input className="hud-input" name="name" placeholder="Name" required />
-            <input className="hud-input" name="email" placeholder="Email" required />
-            <input className="hud-input" name="website" placeholder="Website / IG" />
-            <textarea className="hud-input h-28" name="message" placeholder="What are you trying to grow?" required />
-            <button className="hud-btn hud-btn--primary w-full" disabled={status === "sending"}>
-              {status === "sending" ? "Submitting…" : "Submit"}
-            </button>
-            {status === "sent" ? <div className="text-sm text-[rgba(var(--mint),0.9)]">Submitted.</div> : null}
-            {status === "error" ? <div className="text-sm text-amber-200">Error: {err}</div> : null}
-          </form>
-        </div>
+      <section className="gq-glass" style={{ padding: 28 }}>
+        <form style={{ display: "flex", flexDirection: "column", gap: 12 }} onSubmit={onSubmit}>
+          <input className="gq-input" name="name" placeholder="Name" aria-label="Name" required />
+          <input className="gq-input" name="email" type="email" placeholder="Email" aria-label="Email" required />
+          <input className="gq-input" name="website" placeholder="Website / IG" aria-label="Website or Instagram" />
+          <textarea className="gq-input" style={{ height: 120 }} name="message" placeholder="What job is eating your time?" aria-label="Message" required />
+          <button className="gq-btn" style={{ justifyContent: "center" }} disabled={status === "sending"}>
+            {status === "sending" ? "Submitting..." : "Submit"}
+          </button>
+          {status === "sent" ? <div style={{ fontSize: 14, color: "#00e87b" }}>Submitted. We will be in touch.</div> : null}
+          {status === "error" ? <div style={{ fontSize: 14, color: "#fcd34d" }}>Something went wrong ({err}). Please try again.</div> : null}
+        </form>
       </section>
-    </>
+      <style>{`@media(max-width:820px){.contact-grid{grid-template-columns:1fr !important}}`}</style>
+    </div>
   );
 }
