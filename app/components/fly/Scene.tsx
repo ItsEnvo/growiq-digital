@@ -5,15 +5,12 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { fly } from './store'
 
-const GREEN = new THREE.Color('#00e87b')
-const CYAN = new THREE.Color('#00b4d8')
-const DIM = new THREE.Color('#5b6b8a')
+const N = 11 // stops on the home page
+// Stops with full-width content (offers, work, FAQ, close): the hero recedes and fades.
+const WIDE_STOP = [0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1]
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const bump = (s: number, i: number) => Math.max(0, 1 - Math.abs(s - i) * 1.25)
 
-const N = 11 // stations; matches the stops on the home page
-const GAP = 14
-const station = (i: number) => new THREE.Vector3(Math.sin(i * 0.9) * 2.2, Math.cos(i * 0.7) * 0.8, -i * GAP)
-
-// Deterministic pseudo-random so SSR-free client renders are stable between mounts.
 function rng(seed: number) {
   let a = seed >>> 0
   return () => {
@@ -25,7 +22,38 @@ function rng(seed: number) {
   }
 }
 
-const vert = /* glsl */ `
+// Every normalize / pow / divide below is clamped so zero or negative inputs cannot produce NaN
+// (Apple GPUs turned the PhantomLabs hero black from exactly that).
+const fresnelVert = /* glsl */ `
+  varying vec3 vN;
+  varying vec3 vV;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vN = normalMatrix * normal;
+    vV = -mv.xyz;
+    gl_Position = projectionMatrix * mv;
+  }
+`
+const fresnelFrag = /* glsl */ `
+  uniform vec3 uColA;
+  uniform vec3 uColB;
+  uniform float uOpacity;
+  varying vec3 vN;
+  varying vec3 vV;
+  vec3 sn(vec3 v) { return v * inversesqrt(max(dot(v, v), 1e-6)); }
+  void main() {
+    vec3 n = sn(vN);
+    vec3 v = sn(vV);
+    float ndv = clamp(dot(n, v), 0.0, 1.0);
+    float r = clamp(1.0 - ndv, 0.0, 1.0);
+    float rim = r * r * sqrt(r);
+    vec3 col = mix(uColA, uColB, clamp(rim * 1.3, 0.0, 1.0));
+    float a = clamp(rim * 0.95 + ndv * ndv * 0.16, 0.0, 1.0) * uOpacity;
+    gl_FragColor = vec4(col * (0.4 + rim * 1.2), a);
+  }
+`
+
+const pointVert = /* glsl */ `
   attribute float aSeed;
   uniform float uTime;
   uniform float uPx;
@@ -34,17 +62,18 @@ const vert = /* glsl */ `
   varying float vSeed;
   void main() {
     vec3 p = position;
-    p.x += sin(uTime * 0.2 + aSeed * 6.2831) * 0.35;
-    p.y += cos(uTime * 0.17 + aSeed * 12.566) * 0.35;
+    p.x += sin(uTime * 0.15 + aSeed * 6.2831) * 0.4;
+    p.y += cos(uTime * 0.13 + aSeed * 12.566) * 0.4;
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     float d = max(-mv.z, 0.5);
-    gl_PointSize = clamp(uSize * uPx * (9.0 / d), 1.0, 22.0 * uPx);
-    vAlpha = clamp(1.0 - d / 70.0, 0.0, 1.0) * clamp((d - 0.5) / 2.5, 0.0, 1.0);
+    gl_PointSize = clamp(uSize * uPx * (9.0 / d), 1.0, 14.0 * uPx);
+    vAlpha = clamp(1.0 - d / 60.0, 0.0, 1.0) * clamp((d - 0.5) / 2.5, 0.0, 1.0);
     vSeed = aSeed;
     gl_Position = projectionMatrix * mv;
   }
 `
-const frag = /* glsl */ `
+const pointFrag = /* glsl */ `
+  uniform float uOpacity;
   varying float vAlpha;
   varying float vSeed;
   void main() {
@@ -52,29 +81,38 @@ const frag = /* glsl */ `
     float r = clamp(length(c) * 2.0, 0.0, 1.0);
     float a = (1.0 - r) * (1.0 - r);
     vec3 col = mix(vec3(0.0, 0.91, 0.48), vec3(0.0, 0.71, 0.85), clamp(vSeed, 0.0, 1.0));
-    gl_FragColor = vec4(col, a * vAlpha * 0.9);
+    gl_FragColor = vec4(col, a * vAlpha * 0.7 * uOpacity);
   }
 `
 
-function Particles({ count, px }: { count: number; px: number }) {
+const GREEN = new THREE.Color('#00e87b')
+const CYAN = new THREE.Color('#00b4d8')
+
+function Particles({ count, px, master }: { count: number; px: number; master: React.RefObject<{ k: number }> }) {
   const mat = useRef<THREE.ShaderMaterial>(null)
   const { positions, seeds } = useMemo(() => {
     const r = rng(7)
     const pos = new Float32Array(count * 3)
     const sd = new Float32Array(count)
-    const depth = (N - 1) * GAP + 50
     for (let i = 0; i < count; i++) {
-      pos[i * 3] = (r() - 0.5) * 34
-      pos[i * 3 + 1] = (r() - 0.5) * 20
-      pos[i * 3 + 2] = 14 - r() * depth
+      // shell around the hero, keeping the middle clear
+      const u = r() * 2 - 1
+      const th = r() * Math.PI * 2
+      const rad = 6 + r() * 30
+      const s = Math.sqrt(Math.max(0, 1 - u * u))
+      pos[i * 3] = Math.cos(th) * s * rad
+      pos[i * 3 + 1] = u * rad * 0.6
+      pos[i * 3 + 2] = Math.sin(th) * s * rad
       sd[i] = r()
     }
     return { positions: pos, seeds: sd }
   }, [count])
-  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPx: { value: px }, uSize: { value: 1.6 } }), [px])
+  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPx: { value: px }, uSize: { value: 1.3 }, uOpacity: { value: 1 } }), [px])
 
   useFrame((state) => {
-    if (mat.current) mat.current.uniforms.uTime.value = state.clock.elapsedTime % 600
+    if (!mat.current) return
+    mat.current.uniforms.uTime.value = state.clock.elapsedTime % 600
+    mat.current.uniforms.uOpacity.value = 0.35 + 0.65 * (master.current?.k ?? 1)
   })
 
   return (
@@ -83,280 +121,213 @@ function Particles({ count, px }: { count: number; px: number }) {
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-aSeed" args={[seeds, 1]} />
       </bufferGeometry>
-      <shaderMaterial
-        ref={mat}
-        vertexShader={vert}
-        fragmentShader={frag}
-        uniforms={uniforms}
-        transparent
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
+      <shaderMaterial ref={mat} vertexShader={pointVert} fragmentShader={pointFrag} uniforms={uniforms}
+        transparent depthWrite={false} blending={THREE.AdditiveBlending} />
     </points>
   )
 }
 
-// A wireframe or solid mesh that remembers its resting opacity so the station can glow when in focus.
-function M({ geo, color = GREEN, opacity = 0.5, wire = true, position, rotation, scale }: {
-  geo: THREE.BufferGeometry
-  color?: THREE.Color
-  opacity?: number
-  wire?: boolean
-  position?: [number, number, number]
-  rotation?: [number, number, number]
-  scale?: number | [number, number, number]
-}) {
-  return (
-    <mesh geometry={geo} position={position} rotation={rotation} scale={scale} userData={{ base: opacity }}>
-      <meshBasicMaterial color={color} wireframe={wire} transparent opacity={opacity} depthWrite={false} blending={THREE.AdditiveBlending} />
-    </mesh>
-  )
-}
-
-type Spin = { ref: React.RefObject<THREE.Object3D | null>; axis: 'x' | 'y' | 'z'; speed: number }
-
-function Station({ i, spins, children }: { i: number; spins?: Spin[]; children: React.ReactNode }) {
-  const g = useRef<THREE.Group>(null)
-  const p = useMemo(() => station(i), [i])
-  useFrame((_, dt) => {
-    const grp = g.current
-    if (!grp) return
-    const d = i - fly.s
-    const dist = Math.abs(d)
-    grp.visible = d > -0.65 && d < 2.6
-    if (!grp.visible) return
-    const e = Math.max(0, 1 - dist)
-    const k = (0.35 + 0.65 * e) * (d < 0 ? Math.max(0, 1 + d * 1.5) : 1)
-    grp.scale.setScalar(0.85 + 0.15 * e)
-    grp.traverse((o) => {
-      const m = o as THREE.Mesh
-      if (m.isMesh && m.userData.base !== undefined) (m.material as THREE.MeshBasicMaterial).opacity = m.userData.base * k
-    })
-    const step = Math.min(dt, 0.05)
-    spins?.forEach((s) => {
-      const t = s.ref.current
-      if (t) t.rotation[s.axis] += s.speed * step
-    })
+function makeFresnel(a: THREE.Color, b: THREE.Color) {
+  return new THREE.ShaderMaterial({
+    vertexShader: fresnelVert,
+    fragmentShader: fresnelFrag,
+    uniforms: { uColA: { value: a }, uColB: { value: b }, uOpacity: { value: 1 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
   })
-  return <group ref={g} position={p}>{children}</group>
 }
 
-const ico = (r: number, d = 1) => new THREE.IcosahedronGeometry(r, d)
-const torus = (r: number, t: number, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, 8, 64, arc)
-
-function S0() {
-  const a = useRef<THREE.Mesh>(null)
-  const b = useRef<THREE.Mesh>(null)
-  const geos = useMemo(() => ({ core: ico(1.5, 1), glow: new THREE.SphereGeometry(0.55, 24, 24), ring: torus(2.6, 0.012) }), [])
-  return (
-    <Station i={0} spins={[{ ref: a, axis: 'y', speed: 0.18 }, { ref: b, axis: 'z', speed: 0.25 }]}>
-      <mesh ref={a}><primitive object={geos.core} attach="geometry" /><meshBasicMaterial color={GREEN} wireframe transparent opacity={0.55} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
-      <M geo={geos.glow} color={CYAN} opacity={0.5} wire={false} />
-      <group rotation={[1.2, 0, 0]}><mesh ref={b}><primitive object={geos.ring} attach="geometry" /><meshBasicMaterial color={CYAN} transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh></group>
-    </Station>
-  )
+// Soft bloom stand-in: an additive radial-gradient sprite behind the core.
+function glowTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  grad.addColorStop(0, 'rgba(0,232,123,0.55)')
+  grad.addColorStop(0.35, 'rgba(0,200,160,0.16)')
+  grad.addColorStop(1, 'rgba(0,180,216,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
 }
 
-function S1() {
-  const a = useRef<THREE.Mesh>(null)
-  const geos = useMemo(() => ({ o: new THREE.OctahedronGeometry(1.3, 0), arc: torus(2.4, 0.015, 4.4) }), [])
-  return (
-    <Station i={1} spins={[{ ref: a, axis: 'y', speed: 0.08 }]}>
-      <mesh ref={a} userData={{ base: 0.5 }}><primitive object={geos.o} attach="geometry" /><meshBasicMaterial color={DIM} wireframe transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
-      <M geo={geos.arc} color={DIM} opacity={0.6} wire={false} rotation={[0.3, 0, 0.6]} />
-    </Station>
-  )
+function setFade(obj: THREE.Object3D, k: number) {
+  obj.visible = k > 0.01
+  if (!obj.visible) return
+  obj.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (m.userData.base === undefined || !m.material) return
+    const mat = m.material as THREE.Material & { uniforms?: Record<string, { value: number }> }
+    if (mat.uniforms?.uOpacity) mat.uniforms.uOpacity.value = m.userData.base * k
+    else mat.opacity = m.userData.base * k
+  })
 }
 
-function S2() {
-  const a = useRef<THREE.Mesh>(null)
-  const b = useRef<THREE.Mesh>(null)
-  const c = useRef<THREE.Mesh>(null)
-  const geos = useMemo(() => ({ core: new THREE.SphereGeometry(0.9, 32, 32), shell: ico(1.5, 2), r1: torus(2.3, 0.02), r2: torus(3, 0.015) }), [])
-  return (
-    <Station i={2} spins={[{ ref: a, axis: 'y', speed: 0.3 }, { ref: b, axis: 'x', speed: 0.4 }, { ref: c, axis: 'y', speed: -0.3 }]}>
-      <M geo={geos.core} color={GREEN} opacity={0.35} wire={false} />
-      <mesh ref={a} userData={{ base: 0.4 }}><primitive object={geos.shell} attach="geometry" /><meshBasicMaterial color={CYAN} wireframe transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
-      <mesh ref={b} userData={{ base: 0.7 }}><primitive object={geos.r1} attach="geometry" /><meshBasicMaterial color={GREEN} transparent opacity={0.7} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
-      <mesh ref={c} rotation={[0.9, 0, 0]} userData={{ base: 0.6 }}><primitive object={geos.r2} attach="geometry" /><meshBasicMaterial color={CYAN} transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
-    </Station>
-  )
-}
-
-function S3() {
+function Hero({ lite, master }: { lite: boolean; master: React.RefObject<{ k: number }> }) {
+  const root = useRef<THREE.Group>(null)
+  const lattice = useRef<THREE.Mesh>(null)
+  const ringA = useRef<THREE.Mesh>(null)
+  const ringB = useRef<THREE.Mesh>(null)
   const orbit = useRef<THREE.Group>(null)
-  const geos = useMemo(() => ({ core: new THREE.SphereGeometry(0.6, 24, 24), sat: new THREE.SphereGeometry(0.28, 16, 16), ring: torus(2.5, 0.012) }), [])
-  return (
-    <Station i={3} spins={[{ ref: orbit, axis: 'y', speed: 0.35 }]}>
-      <M geo={geos.core} color={GREEN} opacity={0.5} wire={false} />
-      <group ref={orbit}>
-        {[0, 1, 2, 3].map((k) => {
-          const a = (k / 4) * Math.PI * 2
-          return <M key={k} geo={geos.sat} color={k % 2 ? CYAN : GREEN} opacity={0.8} wire={false} position={[Math.cos(a) * 2.5, 0, Math.sin(a) * 2.5]} />
-        })}
-        <M geo={geos.ring} color={CYAN} opacity={0.35} wire={false} rotation={[Math.PI / 2, 0, 0]} />
-      </group>
-    </Station>
-  )
-}
+  const team = useRef<THREE.Group>(null)
+  const panels = useRef<THREE.Group>(null)
+  const sat = useRef<THREE.Group>(null)
+  const core = useRef<THREE.Group>(null)
+  const glow = useRef<THREE.Sprite>(null)
 
-function S4() {
-  const grp = useRef<THREE.Group>(null)
-  const { pts, lines, geo, sat } = useMemo(() => {
+  const seg = lite ? 32 : 64
+  const g = useMemo(() => {
     const r = rng(21)
     const pts: THREE.Vector3[] = []
     for (let k = 0; k < 9; k++) {
       const u = r() * 2 - 1
       const th = r() * Math.PI * 2
-      const rad = 1.6 + r() * 1.2
+      const rad = 3.3 + r() * 1.4
       const s = Math.sqrt(Math.max(0, 1 - u * u))
-      pts.push(new THREE.Vector3(Math.cos(th) * s * rad, u * rad * 0.8, Math.sin(th) * s * rad))
+      pts.push(new THREE.Vector3(Math.cos(th) * s * rad, u * rad * 0.6, Math.sin(th) * s * rad))
     }
     const v: number[] = []
-    pts.forEach((a, ia) => pts.forEach((b, ib) => { if (ib > ia && a.distanceTo(b) < 2.9) v.push(a.x, a.y, a.z, b.x, b.y, b.z) }))
+    pts.forEach((a, ia) => pts.forEach((b, ib) => { if (ib > ia && a.distanceTo(b) < 3.6) v.push(a.x, a.y, a.z, b.x, b.y, b.z) }))
     const lg = new THREE.BufferGeometry()
     lg.setAttribute('position', new THREE.Float32BufferAttribute(v, 3))
-    return { pts, lines: lg, geo: new THREE.SphereGeometry(0.2, 14, 14), sat: new THREE.SphereGeometry(0.42, 18, 18) }
-  }, [])
-  return (
-    <Station i={4} spins={[{ ref: grp, axis: 'y', speed: 0.12 }]}>
-      <group ref={grp}>
-        <lineSegments geometry={lines}><lineBasicMaterial color={CYAN} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} /></lineSegments>
-        {pts.map((p, k) => <M key={k} geo={k === 0 ? sat : geo} color={k % 3 ? GREEN : CYAN} opacity={0.85} wire={false} position={[p.x, p.y, p.z]} />)}
-      </group>
-    </Station>
-  )
-}
+    const rect = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-1.5, -0.95, 0), new THREE.Vector3(1.5, -0.95, 0), new THREE.Vector3(1.5, 0.95, 0), new THREE.Vector3(-1.5, 0.95, 0),
+    ])
+    return {
+      pts, lg, rect,
+      core: new THREE.SphereGeometry(1.2, seg, seg),
+      inner: new THREE.SphereGeometry(0.62, seg, seg),
+      lattice: new THREE.IcosahedronGeometry(1.75, 2),
+      ring1: new THREE.TorusGeometry(2.35, 0.006, 6, 160),
+      ring2: new THREE.TorusGeometry(3.0, 0.004, 6, 160),
+      node: new THREE.SphereGeometry(0.17, 20, 20),
+      matA: makeFresnel(GREEN, CYAN),
+      matB: makeFresnel(CYAN, GREEN),
+      tex: glowTexture(),
+    }
+  }, [seg])
 
-function S5() {
-  const grp = useRef<THREE.Group>(null)
-  const geos = useMemo(() => ({ p: new THREE.PlaneGeometry(4.2, 2.7, 6, 4), bar: new THREE.PlaneGeometry(4.2, 0.35) }), [])
-  return (
-    <Station i={5} spins={[{ ref: grp, axis: 'y', speed: 0.05 }]}>
-      <group ref={grp} rotation={[0.05, -0.5, 0]}>
-        <M geo={geos.p} color={CYAN} opacity={0.35} position={[0, 0, -1]} />
-        <M geo={geos.p} color={GREEN} opacity={0.45} position={[0, 0, 0]} />
-        <M geo={geos.bar} color={GREEN} opacity={0.35} wire={false} position={[0, 1.15, 0.01]} />
-        <M geo={geos.p} color={CYAN} opacity={0.35} position={[0, 0, 1]} />
-      </group>
-    </Station>
-  )
-}
+  useFrame((_, dtRaw) => {
+    const dt = Math.min(dtRaw, 0.05)
+    const s = fly.s
+    const m = master.current?.k ?? 1
+    if (root.current) root.current.rotation.y += dt * 0.06
+    if (lattice.current) lattice.current.rotation.y -= dt * 0.1
+    if (ringA.current) ringA.current.rotation.z += dt * 0.18
+    if (ringB.current) ringB.current.rotation.z -= dt * 0.12
+    if (orbit.current) orbit.current.rotation.y += dt * 0.4
+    if (team.current) team.current.rotation.y += dt * 0.08
+    if (core.current) setFade(core.current, 0.35 + 0.65 * m)
+    if (glow.current) (glow.current.material as THREE.SpriteMaterial).opacity = (0.25 + 0.75 * bump(s, 2)) * m * 0.8
+    if (sat.current) setFade(sat.current, bump(s, 3) * m)
+    if (team.current) setFade(team.current, bump(s, 4) * m)
+    if (panels.current) setFade(panels.current, bump(s, 5) * m)
+    if (ringA.current) setFade(ringA.current, 0.8 * m)
+    if (ringB.current) setFade(ringB.current, 0.6 * m)
+    if (lattice.current) setFade(lattice.current, 0.3 * m)
+  })
 
-function S6() {
-  const grp = useRef<THREE.Group>(null)
-  const geos = useMemo(() => ({ a: new THREE.BoxGeometry(1, 1.6, 1), b: new THREE.BoxGeometry(1, 2.6, 1), c: new THREE.BoxGeometry(1, 3.8, 1) }), [])
   return (
-    <Station i={6} spins={[{ ref: grp, axis: 'y', speed: 0.1 }]}>
-      <group ref={grp}>
-        <M geo={geos.a} color={CYAN} opacity={0.6} position={[-2, -1.1, 0]} />
-        <M geo={geos.b} color={GREEN} opacity={0.6} position={[0, -0.6, 0]} />
-        <M geo={geos.c} color={CYAN} opacity={0.6} position={[2, 0, 0]} />
+    <group ref={root}>
+      <sprite ref={glow} scale={[9, 9, 1]}>
+        <spriteMaterial map={g.tex} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.5} />
+      </sprite>
+      <group ref={core}>
+        <mesh geometry={g.core} material={g.matA} userData={{ base: 1 }} />
+        <mesh geometry={g.inner} material={g.matB} userData={{ base: 0.9 }} />
       </group>
-    </Station>
-  )
-}
+      {!lite && (
+        <mesh ref={lattice} geometry={g.lattice} userData={{ base: 0.3 }}>
+          <meshBasicMaterial color={CYAN} wireframe transparent opacity={0.3} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </mesh>
+      )}
+      <group rotation={[1.25, 0.2, 0]}>
+        <mesh ref={ringA} geometry={g.ring1} userData={{ base: 0.8 }}>
+          <meshBasicMaterial color={GREEN} transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </mesh>
+      </group>
+      <group rotation={[0.5, 0, 0.9]}>
+        <mesh ref={ringB} geometry={g.ring2} userData={{ base: 0.6 }}>
+          <meshBasicMaterial color={CYAN} transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </mesh>
+      </group>
 
-function S7() {
-  const grp = useRef<THREE.Group>(null)
-  const geo = useMemo(() => new THREE.BoxGeometry(0.9, 0.9, 0.9), [])
-  return (
-    <Station i={7} spins={[{ ref: grp, axis: 'y', speed: 0.25 }]}>
-      <group ref={grp}>
-        {[0, 1, 2, 3, 4].map((k) => {
-          const a = (k / 5) * Math.PI * 2
-          return <M key={k} geo={geo} color={k % 2 ? CYAN : GREEN} opacity={0.7} position={[Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6]} rotation={[0.4, a, 0.2]} />
+      <group ref={sat}>
+        <group ref={orbit}>
+          {[0, 1, 2, 3].map((k) => {
+            const a = (k / 4) * Math.PI * 2
+            return <mesh key={k} geometry={g.node} material={k % 2 ? g.matB : g.matA} userData={{ base: 1 }} position={[Math.cos(a) * 2.9, Math.sin(a * 2) * 0.3, Math.sin(a) * 2.9]} scale={1.3} />
+          })}
+        </group>
+      </group>
+
+      <group ref={team}>
+        <lineSegments geometry={g.lg} userData={{ base: 0.35 }}>
+          <lineBasicMaterial color={CYAN} transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </lineSegments>
+        {g.pts.map((p, k) => <mesh key={k} geometry={g.node} material={k % 2 ? g.matB : g.matA} userData={{ base: 1 }} position={p} />)}
+      </group>
+
+      <group ref={panels}>
+        {[0, 1, 2].map((k) => {
+          const a = k * 0.9 - 0.9
+          return (
+            <lineLoop key={k} geometry={g.rect} position={[Math.sin(a) * 3.6, (k - 1) * 0.35, Math.cos(a) * 3.6]} rotation={[0, a, 0]} userData={{ base: 0.6 - k * 0.12 }}>
+              <lineBasicMaterial color={k === 1 ? GREEN : CYAN} transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} />
+            </lineLoop>
+          )
         })}
       </group>
-    </Station>
+    </group>
   )
 }
 
-function S8() {
-  const geo = useMemo(() => torus(2.2, 0.03), [])
-  return (
-    <Station i={8}>
-      {[0, 1, 2].map((k) => <M key={k} geo={geo} color={k === 1 ? GREEN : CYAN} opacity={0.7} wire={false} position={[0, 0, -k * 2.4]} scale={1 - k * 0.12} />)}
-    </Station>
-  )
-}
-
-function S9() {
-  const a = useRef<THREE.Mesh>(null)
-  const geo = useMemo(() => ico(1.4, 1), [])
-  return (
-    <Station i={9} spins={[{ ref: a, axis: 'y', speed: 0.1 }]}>
-      <mesh ref={a} userData={{ base: 0.4 }}><primitive object={geo} attach="geometry" /><meshBasicMaterial color={CYAN} wireframe transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
-    </Station>
-  )
-}
-
-function S10() {
-  const geos = useMemo(() => ({ ring: torus(1, 0.02), core: new THREE.SphereGeometry(0.7, 28, 28) }), [])
-  return (
-    <Station i={10}>
-      <M geo={geos.core} color={GREEN} opacity={0.5} wire={false} />
-      {[1.4, 2.2, 3.1, 4.2, 5.6].map((r, k) => <M key={k} geo={geos.ring} color={k % 2 ? CYAN : GREEN} opacity={0.65 - k * 0.07} wire={false} scale={r} position={[0, 0, -k * 0.6]} />)}
-    </Station>
-  )
-}
-
-// Per-stop framing. Stops with full-width content (offers, work, FAQ, close) keep the subject small and
-// centered behind the copy; the others push it to the right (desktop) or up (phone).
-const WIDE_STOP = [0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1]
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-
-function Rig() {
+function Rig({ master }: { master: React.RefObject<{ k: number }> }) {
   const { camera, size } = useThree()
   const cur = useRef(0)
-  const { look, railGeo } = useMemo(() => {
-    const lp: THREE.Vector3[] = []
-    for (let i = 0; i < N; i++) lp.push(station(i))
-    const look = new THREE.CatmullRomCurve3(lp)
-    const railGeo = new THREE.BufferGeometry().setFromPoints(look.getPoints(300))
-    return { look, railGeo }
-  }, [])
-  const tmp = useMemo(() => ({ l: new THREE.Vector3() }), [])
 
   useFrame((_, dt) => {
     const target = Math.min(Math.max(fly.s, 0), N - 1)
-    const k = 1 - Math.exp(-Math.min(dt, 0.05) * 4)
-    cur.current += (target - cur.current) * k
+    cur.current += (target - cur.current) * (1 - Math.exp(-Math.min(dt, 0.05) * 3.5))
     const s = cur.current
-    look.getPoint(Math.min(Math.max(s / (N - 1), 0), 1), tmp.l)
-
     const i0 = Math.min(Math.floor(s), N - 1)
     const i1 = Math.min(i0 + 1, N - 1)
-    const f = s - i0
-    const w = lerp(WIDE_STOP[i0], WIDE_STOP[i1], f)
-    const landscape = size.width / Math.max(size.height, 1) > 1.15
+    const w = lerp(WIDE_STOP[i0], WIDE_STOP[i1], s - i0)
     const ambient = fly.stops === 0
-    const dist = ambient ? 24 : landscape ? lerp(8.5, 18, w) : lerp(13, 22, w)
-    const side = ambient ? (landscape ? 10 : 0) : landscape ? lerp(3.1, 0, w) : 0
-    const lift = landscape || ambient ? 0 : lerp(3.4, 0, w)
+    const landscape = size.width / Math.max(size.height, 1) > 1.15
+    const wideK = ambient ? 1 : w
 
-    camera.position.set(tmp.l.x - side, tmp.l.y + 0.25, tmp.l.z + dist)
-    camera.lookAt(tmp.l.x - side, tmp.l.y - lift, tmp.l.z)
+    master.current.k = lerp(1, 0.1, Math.min(1, wideK * 1.6))
+
+    const theta = ambient ? 0.9 + (fly.s - 9) * 0.4 : s * 0.52
+    const R = (landscape ? 8.2 : 15) + wideK * 4
+    camera.position.set(Math.sin(theta) * R, Math.sin(s * 0.7) * 1.1 + 0.6, Math.cos(theta) * R)
+    camera.lookAt(0, 0, 0)
+
+    // Slide the hero out of the text column: right on landscape, up on phones.
+    const cam = camera as THREE.PerspectiveCamera
+    const dx = landscape ? lerp(0.2, ambient ? 0.3 : 0.0, wideK) * size.width : 0
+    const dy = landscape ? 0 : lerp(0.33, 0.0, wideK) * size.height
+    cam.setViewOffset(size.width, size.height, -dx, dy, size.width, size.height)
   })
-
-  const rail = useMemo(
-    () => new THREE.Line(railGeo, new THREE.LineBasicMaterial({ color: CYAN, transparent: true, opacity: 0.12, depthWrite: false })),
-    [railGeo],
-  )
-  return <primitive object={rail} />
+  return null
 }
 
 export default function Scene({ lite, onLost }: { lite: boolean; onLost: () => void }) {
   const dpr = lite ? 1.5 : 1.75
-  const count = lite ? 900 : 2600
+  const count = lite ? 700 : 1800
   const cleanup = useRef<(() => void) | null>(null)
+  const master = useRef({ k: 1 })
   useEffect(() => () => cleanup.current?.(), [])
 
   return (
     <Canvas
       dpr={[1, dpr]}
-      camera={{ fov: 55, near: 0.1, far: 200, position: [0, 0, 10] }}
-      gl={{ antialias: false, alpha: true, powerPreference: lite ? 'default' : 'high-performance' }}
+      camera={{ fov: 50, near: 0.1, far: 200, position: [0, 0, 9] }}
+      gl={{ antialias: !lite, alpha: true, powerPreference: lite ? 'default' : 'high-performance' }}
       onCreated={({ gl }) => {
         const el = gl.domElement
         const lost = (e: Event) => { e.preventDefault(); onLost() }
@@ -365,9 +336,9 @@ export default function Scene({ lite, onLost }: { lite: boolean; onLost: () => v
         gl.setClearColor(0x000000, 0)
       }}
     >
-      <Rig />
-      <Particles count={count} px={Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, dpr)} />
-      <S0 /><S1 /><S2 /><S3 /><S4 /><S5 /><S6 /><S7 /><S8 /><S9 /><S10 />
+      <Rig master={master} />
+      <Particles count={count} px={Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, dpr)} master={master} />
+      <Hero lite={lite} master={master} />
     </Canvas>
   )
 }
