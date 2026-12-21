@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { fly } from './store'
+import { fly, pointer } from './store'
 
 const Scene = dynamic(() => import('./Scene'), { ssr: false })
 
@@ -30,7 +30,7 @@ export default function Backdrop() {
     let raf = 0
     const update = () => {
       raf = 0
-      const stops = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'))
+      const stops = Array.from(document.querySelectorAll<HTMLElement>('section[data-stop]'))
       const vh = window.innerHeight
       fly.stops = stops.length
       if (stops.length === 0) {
@@ -62,11 +62,39 @@ export default function Backdrop() {
         const inner = el.firstElementChild as HTMLElement | null
         if (inner) inner.style.setProperty('--p', reduced ? '1' : String(Math.max(0, 1 - dist * dist)))
       })
+      const active = Math.min(Math.max(Math.round(s), 0), stops.length - 1)
+      if (document.documentElement.dataset.gqStop !== String(active)) {
+        document.documentElement.dataset.gqStop = String(active)
+        window.dispatchEvent(new CustomEvent('gq-stop', { detail: active }))
+      }
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+
+    const toNdc = (cx: number, cy: number) => [(cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1]
+    const onMove = (e: PointerEvent) => {
+      const [x, y] = toNdc(e.clientX, e.clientY)
+      pointer.x = x; pointer.y = y; pointer.at = pointer.clock(); pointer.touch = e.pointerType !== 'mouse'
+    }
+    const onTouch = (e: TouchEvent) => {
+      const t0 = e.touches[0]
+      if (!t0) return
+      const [x, y] = toNdc(t0.clientX, t0.clientY)
+      pointer.x = x; pointer.y = y; pointer.at = pointer.clock(); pointer.touch = true
+    }
+    const onDown = (e: PointerEvent) => {
+      const el = e.target as Element | null
+      if (el && el.closest('a,button,input,textarea,select,label,summary,[data-no-pulse]')) return
+      const [x, y] = toNdc(e.clientX, e.clientY)
+      pointer.px = x; pointer.py = y; pointer.pulseAt = performance.now()
+      onMove(e)
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerdown', onDown, { passive: true })
+    window.addEventListener('touchstart', onTouch, { passive: true })
+    window.addEventListener('touchmove', onTouch, { passive: true })
 
     let t = 0
     if (!reduced && hasWebGL()) {
@@ -75,6 +103,10 @@ export default function Backdrop() {
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('touchstart', onTouch)
+      window.removeEventListener('touchmove', onTouch)
       if (raf) cancelAnimationFrame(raf)
       clearTimeout(t)
     }

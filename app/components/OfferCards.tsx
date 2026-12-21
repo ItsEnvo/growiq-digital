@@ -9,7 +9,7 @@ export default function OfferCards({ detail = false }: { detail?: boolean }) {
         <article
           key={o.id}
           id={detail ? o.id : undefined}
-          className="gq-glass"
+          className="gq-glass gq-spot gq-tilt offer-card"
           style={{
             padding: 28, display: 'flex', flexDirection: 'column', scrollMarginTop: 100,
             borderColor: o.lead ? 'rgba(0,232,123,.4)' : undefined,

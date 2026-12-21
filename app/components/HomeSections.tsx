@@ -3,175 +3,200 @@ import { ArrowRight, ArrowUpRight, Phone, MessageSquare, CalendarCheck, Clipboar
 import Stop from './Stop'
 import OfferCards from './OfferCards'
 import FAQ from './FAQ'
+import Words from './fx/Words'
+import LeadMath from './home/LeadMath'
+import Conversation from './home/Conversation'
+import ChapterRail from './home/ChapterRail'
 import { CLIENTS, OFFERS } from './offers'
 
 const worker = OFFERS[0]
 const team = OFFERS[1]
 const website = OFFERS[2]
 
+const CHAPTERS = ['Intro', 'The leak', 'AI Worker', 'What it does', 'AI Team', 'Websites', 'Offers', 'Work', 'Process', 'FAQ', 'Start']
+
+function Price({ o }: { o: typeof worker }) {
+  return (
+    <div className="price" data-reveal>
+      <span>Starting at</span>
+      <strong>{o.setup}</strong>
+      <em className="gradient-text">+ {o.monthly}</em>
+    </div>
+  )
+}
+
 export default function HomeSections() {
   return (
-    <main>
-      {/* 0 Hero */}
+    <main className="home">
+      <ChapterRail labels={CHAPTERS} />
+
+      {/* 0 Hero: the AI core */}
       <Stop>
-        <div className="gq-copy gq-in">
-          <div className="gq-kicker">GrowIQ Digital</div>
-          <h1 className="gq-h">An AI worker for the job you would <span className="gradient-text">otherwise hire for.</span></h1>
-          <p className="gq-p" style={{ marginTop: 22 }}>
+        <div className="gq-copy hero" data-reveal>
+          <div className="gq-kicker">GrowIQ Digital · AI workers</div>
+          <h1 className="gq-h"><Words text="An AI worker for the job you would otherwise hire for." accent={3} /></h1>
+          <p className="gq-p lead">
             GrowIQ builds AI workers for small service businesses: the front desk, the follow-up, the admin, for a fraction of what it costs to hire a person.
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 32 }}>
+          <div className="cta-row">
             <Link href="/book" className="gq-btn">Book a call <ArrowRight size={18} aria-hidden="true" /></Link>
             <Link href="/pricing" className="gq-btn gq-btn-ghost">See pricing</Link>
           </div>
-          <p style={{ marginTop: 40, fontSize: 12, letterSpacing: '.2em', textTransform: 'uppercase', color: 'rgba(205,218,255,.4)' }}>Scroll to fly through</p>
-        </div>
-      </Stop>
-
-      {/* 1 Payroll */}
-      <Stop>
-        <div className="gq-copy">
-          <div className="gq-kicker">The math</div>
-          <h2 className="gq-h2">Priced against payroll, <span className="gradient-text">not software.</span></h2>
-          <p className="gq-p" style={{ marginTop: 18 }}>
-            A receptionist costs $3,500 to $4,500 a month. She works 40 hours a week, and eventually quits.
-          </p>
-          <p className="gq-p" style={{ marginTop: 14 }}>
-            An AI worker is built to cover the same job, and it starts at {worker.setup.replace(' setup', '')} to build and {worker.monthly} to run.
-          </p>
-        </div>
-      </Stop>
-
-      {/* 2 AI Worker */}
-      <Stop>
-        <div className="gq-copy">
-          <div className="gq-kicker">Offer 1 · AI Worker</div>
-          <h2 className="gq-h2">One custom AI, <span className="gradient-text">one real job.</span></h2>
-          <p className="gq-p" style={{ marginTop: 18 }}>
-            For businesses with 1 to 20 employees. We build an AI that does the work you would otherwise hire someone for, designed around how your business actually runs. Your website and CRM come with it.
-          </p>
-          <p className="gq-p" style={{ marginTop: 14 }}>
-            It is a custom build, scoped with you on a call. Not a template.
-          </p>
-          <div style={{ marginTop: 26 }}>
-            <div style={{ fontSize: 11, letterSpacing: '.2em', textTransform: 'uppercase', color: 'rgba(205,218,255,.45)', fontWeight: 700 }}>Starting at</div>
-            <div style={{ fontSize: 28, fontWeight: 800 }}>{worker.setup} <span className="gradient-text">+ {worker.monthly}</span></div>
+          <div className="hint">
+            <span className="hint-fine">Move your cursor. Click to send a pulse.</span>
+            <span className="hint-touch">Tap anywhere to send a pulse.</span>
           </div>
         </div>
       </Stop>
 
-      {/* 3 Jobs and channels */}
+      {/* 1 The leak: particles scatter, half of them go dark */}
       <Stop>
-        <div className="gq-copy">
-          <div className="gq-kicker">What it takes off your plate</div>
-          <h2 className="gq-h2">The front desk, the follow-up, <span className="gradient-text">the admin.</span></h2>
-          <ul style={{ listStyle: 'none', marginTop: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="split">
+          <div className="gq-copy" data-reveal>
+            <div className="gq-kicker">01 · The leak</div>
+            <h2 className="gq-h2"><Words text="Every unanswered lead is a job someone else gets." accent={3} /></h2>
+            <p className="gq-p">
+              People do not leave a voicemail and wait. They call the next business on the list. The ones that go dark in the field behind this text are the leads nobody got back to.
+            </p>
+            <p className="gq-p muted">
+              A receptionist to catch them costs $3,500 to $4,500 a month, works 40 hours a week, and eventually quits.
+            </p>
+          </div>
+          <div data-reveal><LeadMath /></div>
+        </div>
+      </Stop>
+
+      {/* 2 AI Worker: the ring catches everything */}
+      <Stop>
+        <div className="split">
+          <div className="gq-copy" data-reveal>
+            <div className="gq-kicker">02 · Offer one · AI Worker</div>
+            <h2 className="gq-h2"><Words text="One custom AI. One real job. Nothing slips through." accent={3} /></h2>
+            <p className="gq-p">
+              For businesses with 1 to 20 employees. We build an AI that does the work you would otherwise hire someone for, designed around how your business actually runs. Your website and CRM come with it.
+            </p>
+            <p className="gq-p muted">It is a custom build, scoped with you on a call. Not a template.</p>
+            <Price o={worker} />
+          </div>
+          <div className="ring-slot" data-reveal><Conversation /></div>
+        </div>
+      </Stop>
+
+      {/* 3 What it handles: four channels around a hub */}
+      <Stop>
+        <div className="gq-copy wide-copy" data-reveal>
+          <div className="gq-kicker">03 · What it takes off your plate</div>
+          <h2 className="gq-h2"><Words text="The front desk, the follow-up, the admin." accent={2} /></h2>
+          <div className="caps">
             {[
-              [Phone, 'Answers inbound leads', 'Every person who reaches out gets a reply.'],
+              [Phone, 'Answers inbound leads', 'Every person who reaches out gets a reply, at any hour.'],
               [MessageSquare, 'Follows up until they book or say no', 'No lead goes quiet because someone got busy.'],
-              [CalendarCheck, 'Books appointments', 'Straight onto your calendar.'],
+              [CalendarCheck, 'Books appointments', 'Straight onto your calendar, confirmed with the customer.'],
               [ClipboardList, 'Handles intake and admin', 'Details captured and organized in your CRM.'],
-            ].map(([Icon, t, d]) => {
+            ].map(([Icon, t, d], i) => {
               const I = Icon as typeof Phone
               return (
-                <li key={t as string} style={{ display: 'flex', gap: 14 }}>
-                  <I size={20} aria-hidden="true" style={{ color: '#00e87b', flexShrink: 0, marginTop: 4 }} />
-                  <div><div style={{ fontWeight: 700 }}>{t as string}</div><div style={{ fontSize: 14, color: 'rgba(205,218,255,.6)' }}>{d as string}</div></div>
-                </li>
+                <div key={t as string} className="cap gq-spot gq-tilt" style={{ ['--i' as string]: i }}>
+                  <I size={22} aria-hidden="true" />
+                  <h3>{t as string}</h3>
+                  <p>{d as string}</p>
+                </div>
               )
             })}
-          </ul>
-          <p style={{ marginTop: 22, fontSize: 14, lineHeight: 1.7, color: 'rgba(205,218,255,.55)' }}>
+          </div>
+          <p className="gq-p small">
             Channels are a choice inside the build: phone, text, web chat, or Instagram and Facebook DMs, wherever your leads already arrive. It answers people who contact you. It never cold-messages strangers.
           </p>
         </div>
       </Stop>
 
-      {/* 4 AI Team */}
+      {/* 4 AI Team: nine agents wired together */}
       <Stop>
-        <div className="gq-copy">
-          <div className="gq-kicker">Offer 2 · AI Team</div>
-          <h2 className="gq-h2">A whole department <span className="gradient-text">that hands work off.</span></h2>
-          <p className="gq-p" style={{ marginTop: 18 }}>
+        <div className="gq-copy" data-reveal>
+          <div className="gq-kicker">04 · Offer two · AI Team</div>
+          <h2 className="gq-h2"><Words text="A whole department that hands work off." accent={3} /></h2>
+          <p className="gq-p">
             For businesses with 20+ employees or several departments. Coordinated agents across intake, sales, ops and support, passing work to each other the way people do.
           </p>
-          <p className="gq-p" style={{ marginTop: 14 }}>
+          <div className="dept">
+            {['Intake', 'Sales', 'Ops', 'Support'].map((d, i) => <span key={d} style={{ ['--i' as string]: i }}>{d}</span>)}
+          </div>
+          <p className="gq-p muted">
             GrowIQ itself runs on a team of AI agents that operate several businesses at once. That is the system we build inside your company.
           </p>
-          <div style={{ marginTop: 26 }}>
-            <div style={{ fontSize: 11, letterSpacing: '.2em', textTransform: 'uppercase', color: 'rgba(205,218,255,.45)', fontWeight: 700 }}>Starting at</div>
-            <div style={{ fontSize: 28, fontWeight: 800 }}>{team.setup} <span className="gradient-text">+ {team.monthly}</span></div>
-          </div>
+          <Price o={team} />
         </div>
       </Stop>
 
-      {/* 5 Website + Care Plan */}
+      {/* 5 Website: the frame assembles */}
       <Stop>
-        <div className="gq-copy">
-          <div className="gq-kicker">Offer 3 · Website + Care Plan</div>
-          <h2 className="gq-h2">A site built to <span className="gradient-text">capture the lead.</span></h2>
-          <p className="gq-p" style={{ marginTop: 18 }}>
+        <div className="gq-copy" data-reveal>
+          <div className="gq-kicker">05 · Offer three · Website + Care Plan</div>
+          <h2 className="gq-h2"><Words text="A site built to capture the lead." accent={3} /></h2>
+          <p className="gq-p">
             A conversion-focused website with lead capture, hosting, a CRM, and ongoing maintenance and support. We build it, run it, and keep it current.
           </p>
-          <p className="gq-p" style={{ marginTop: 14 }}>
-            This is delivered work today. See how we rebuilt <Link href="/case-studies/vsny-van-lines" style={{ color: '#00e87b', textDecoration: 'underline' }}>VSNY Van Lines</Link>.
+          <p className="gq-p muted">
+            Delivered work today. See how we rebuilt <Link href="/case-studies/vsny-van-lines" className="inline-link">VSNY Van Lines</Link>.
           </p>
-          <div style={{ marginTop: 26 }}>
-            <div style={{ fontSize: 11, letterSpacing: '.2em', textTransform: 'uppercase', color: 'rgba(205,218,255,.45)', fontWeight: 700 }}>Starting at</div>
-            <div style={{ fontSize: 28, fontWeight: 800 }}>{website.setup} <span className="gradient-text">+ {website.monthly}</span></div>
-          </div>
+          <Price o={website} />
         </div>
       </Stop>
 
       {/* 6 Offers */}
       <Stop id="offers" align="center">
-        <div style={{ textAlign: 'center', marginBottom: 36 }}>
+        <div className="sec-head" data-reveal>
           <div className="gq-kicker">Three offers</div>
-          <h2 className="gq-h2">Pick the one that <span className="gradient-text">fits the job.</span></h2>
-          <p className="gq-p" style={{ marginTop: 12 }}>Starting prices. Final scope and price are set on a call.</p>
+          <h2 className="gq-h2"><Words text="Pick the one that fits the job." accent={3} /></h2>
+          <p className="gq-p">Starting prices. Final scope and price are set on a call.</p>
         </div>
-        <OfferCards />
+        <div data-reveal><OfferCards /></div>
       </Stop>
 
       {/* 7 Work */}
       <Stop id="work">
         <div style={{ width: '100%' }}>
-          <div style={{ marginBottom: 28 }}>
+          <div className="sec-head left" data-reveal>
             <div className="gq-kicker">Delivered work</div>
-            <h2 className="gq-h2">Real businesses. <span className="gradient-text">Real sites we built.</span></h2>
+            <h2 className="gq-h2"><Words text="Real businesses. Real sites we built." accent={3} /></h2>
           </div>
-          <div className="work-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
-            {CLIENTS.map((c) => (
-              <article key={c.name} className="gq-glass" style={{ padding: 24, display: 'flex', flexDirection: 'column' }}>
-                <h3 style={{ fontSize: 18, fontWeight: 700 }}>{c.name}</h3>
-                <p style={{ fontSize: 14, color: 'rgba(205,218,255,.65)', marginTop: 8, lineHeight: 1.65, flex: 1 }}>{c.built}</p>
-                <div style={{ display: 'flex', gap: 16, marginTop: 16, fontSize: 13, fontWeight: 600 }}>
-                  <a href={c.url} target="_blank" rel="noopener noreferrer" style={{ color: '#00e87b', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    Visit site <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                  {c.study && <Link href={c.study} style={{ color: 'rgba(205,218,255,.7)' }}>Case study</Link>}
+          <div className="work-list" data-reveal>
+            {CLIENTS.map((c, i) => (
+              <div key={c.name} className="work-row gq-spot" style={{ ['--i' as string]: i }}>
+                <span className="work-n">{String(i + 1).padStart(2, '0')}</span>
+                <div className="work-main">
+                  <h3>{c.name}</h3>
+                  <p>{c.built}</p>
                 </div>
-              </article>
+                <div className="work-links">
+                  {c.study && <Link href={c.study}>Case study</Link>}
+                  <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${c.name}`}>
+                    Visit <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
             ))}
           </div>
-          <style>{`@media(max-width:900px){.work-grid{grid-template-columns:1fr !important}}`}</style>
         </div>
       </Stop>
 
       {/* 8 Process */}
       <Stop>
-        <div className="gq-copy" style={{ maxWidth: 600 }}>
-          <div className="gq-kicker">How it works</div>
-          <h2 className="gq-h2">From a call to <span className="gradient-text">a working build.</span></h2>
-          <ol style={{ listStyle: 'none', marginTop: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ width: '100%' }}>
+          <div className="sec-head left" data-reveal>
+            <div className="gq-kicker">How it works</div>
+            <h2 className="gq-h2"><Words text="From a call to a working build." accent={3} /></h2>
+          </div>
+          <ol className="steps" data-reveal>
             {[
               ['01', 'We scope it on a call', 'You tell us how your business runs and which job is eating your time. We agree what gets built and what it costs.'],
               ['02', 'We build it for your business', 'A custom build around your services, your leads and your tools, with the website and CRM included.'],
               ['03', 'We keep it running', 'Support and improvement after launch, so it keeps doing the job as your business changes.'],
-            ].map(([n, t, d]) => (
-              <li key={n} style={{ display: 'flex', gap: 18 }}>
-                <span className="gradient-text" style={{ fontSize: 22, fontWeight: 800, fontFamily: 'Playfair Display, serif' }}>{n}</span>
-                <div><div style={{ fontWeight: 700, fontSize: 17 }}>{t}</div><div style={{ fontSize: 14, color: 'rgba(205,218,255,.62)', lineHeight: 1.65 }}>{d}</div></div>
+            ].map(([n, t, d], i) => (
+              <li key={n} className="gq-glass gq-spot gq-tilt" style={{ ['--i' as string]: i }}>
+                <span className="step-n gradient-text">{n}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
               </li>
             ))}
           </ol>
@@ -180,17 +205,18 @@ export default function HomeSections() {
 
       {/* 9 FAQ */}
       <Stop id="faq" align="center">
-        <FAQ />
+        <div data-reveal style={{ width: '100%' }}><FAQ /></div>
       </Stop>
 
-      {/* 10 Close */}
+      {/* 10 Close: back to the core */}
       <Stop align="center">
-        <div className="gq-glass" style={{ maxWidth: 720, margin: '0 auto', padding: '48px 28px', textAlign: 'center' }}>
-          <h2 className="gq-h2">Tell us the job. <span className="gradient-text">We will scope the build.</span></h2>
-          <p className="gq-p" style={{ margin: '18px auto 30px', maxWidth: 520 }}>
+        <div className="close" data-reveal>
+          <div className="gq-kicker">Start here</div>
+          <h2 className="gq-h close-h"><Words text="Tell us the job. We will scope the build." accent={3} /></h2>
+          <p className="gq-p">
             A short call to look at how your business runs, what you would otherwise hire for, and whether GrowIQ is the right fit.
           </p>
-          <Link href="/book" className="gq-btn">Book a call <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/book" className="gq-btn gq-btn-xl">Book a call <ArrowRight size={20} aria-hidden="true" /></Link>
         </div>
       </Stop>
     </main>
