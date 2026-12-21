@@ -89,4 +89,22 @@ export const CLIENTS = [
     img: '/work/anavega.jpg',
     built: 'Website for an assisted living home.',
   },
+  {
+    name: 'House of Aura',
+    url: 'https://houseofaura.casa',
+    img: '/work/houseofaura.jpg',
+    built: 'Salon website with online booking pulled live from Square.',
+  },
+  {
+    name: 'Aurapex Rentals',
+    url: 'https://aurapexrentals.com',
+    img: '/work/aurapex.jpg',
+    built: 'Luxury rentals site with a full-screen scroll fly-through across cars, yachts and villas.',
+  },
+  {
+    name: 'itsenvo',
+    url: 'https://www.itsenvo.com',
+    img: '/work/itsenvo.jpg',
+    built: 'Portfolio site for a recording, mixing and video studio.',
+  },
 ]
