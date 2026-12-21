@@ -113,4 +113,16 @@ export const CLIENTS = [
     img: '/work/phantomlabs.jpg',
     built: 'Trading software platform with member accounts, applications and a customer dashboard.',
   },
+  {
+    name: 'Vaulted Music Group',
+    url: 'https://vaultedmusicgroup.com',
+    img: '/work/vaulted.jpg',
+    built: 'Website for an independent Miami music company, with a talent roster and services.',
+  },
+  {
+    name: 'Angelina Lucii',
+    url: 'https://angelinalucii.com',
+    img: '/work/angelina.jpg',
+    built: 'Creator portfolio with results, rates and a downloadable media kit.',
+  },
 ]
