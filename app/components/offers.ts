@@ -107,4 +107,10 @@ export const CLIENTS = [
     img: '/work/itsenvo.jpg',
     built: 'Portfolio site for a recording, mixing and video studio.',
   },
+  {
+    name: 'PhantomLabsAI',
+    url: 'https://phantomlabsai.com',
+    img: '/work/phantomlabs.jpg',
+    built: 'Trading software platform with member accounts, applications and a customer dashboard.',
+  },
 ]
