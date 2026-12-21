@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Logo from './Logo'
 
 const cols = [
   {
@@ -27,8 +28,8 @@ export default function Footer() {
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         <div className="footer-grid" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 40, marginBottom: 40 }}>
           <div>
-            <Link href="/" style={{ display: 'inline-block', marginBottom: 16, fontSize: 18, fontWeight: 800, color: '#fff' }}>
-              Grow<span className="gradient-text">IQ</span>
+            <Link href="/" style={{ display: 'inline-block', marginBottom: 16 }}>
+              <Logo size={22} />
             </Link>
             <p style={{ fontSize: 14, color: 'rgba(205,218,255,.55)', lineHeight: 1.75, maxWidth: 360 }}>
               GrowIQ builds AI workers for small service businesses: the front desk, the follow-up, the admin, for a fraction of what it costs to hire a person.

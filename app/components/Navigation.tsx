@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Menu, X } from 'lucide-react'
 import Link from 'next/link'
+import Logo from './Logo'
 
 const links = [
   { label: 'Services', href: '/services' },
@@ -32,15 +33,7 @@ export default function Navigation() {
     }}>
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10 }} onClick={() => setOpen(false)}>
-          <div style={{
-            width: 32, height: 32, borderRadius: 8,
-            background: 'linear-gradient(135deg, rgba(0,232,123,.15), rgba(0,180,216,.15))',
-            border: '1px solid rgba(0,232,123,.3)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 900,
-          }}>
-            <span className="gradient-text">G</span>
-          </div>
-          <span style={{ fontSize: 16, fontWeight: 800, color: '#fff' }}>Grow<span className="gradient-text">IQ</span></span>
+          <Logo size={19} />
         </Link>
 
         <div className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: 28 }}>

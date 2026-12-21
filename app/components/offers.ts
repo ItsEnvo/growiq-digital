@@ -60,28 +60,33 @@ export const CLIENTS = [
   {
     name: 'VSNY Van Lines',
     url: 'https://vsnyvanlines.com',
+    img: '/work/vsny.jpg',
     built: 'Full site rebuild with quote requests wired straight into the CRM their sales team works from.',
     study: '/case-studies/vsny-van-lines',
   },
   {
     name: 'All On Deck Crew',
     url: 'https://allondeckcrew.com',
+    img: '/work/allondeck.jpg',
     built: 'Website plus an admin portal for managing applicants in one place.',
     study: '/case-studies/all-on-deck-crew',
   },
   {
     name: 'Plugged Worldwide',
     url: 'https://pluggedworldwide.com',
+    img: '/work/plugged.jpg',
     built: 'Online boutique storefront.',
   },
   {
     name: "Angie's Aesthetic",
     url: 'https://angiesaesthetic.com',
+    img: '/work/angies.jpg',
     built: 'Brand website for an aesthetics practice.',
   },
   {
     name: 'Ana Vega Legacy Assisted Living',
     url: 'https://anavegalegacyalh.com',
+    img: '/work/anavega.jpg',
     built: 'Website for an assisted living home.',
   },
 ]

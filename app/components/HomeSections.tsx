@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Phone, MessageSquare, CalendarCheck, ClipboardList } from 'lucide-react'
+import { ArrowRight, Phone, MessageSquare, CalendarCheck, ClipboardList } from 'lucide-react'
 import Stop from './Stop'
 import OfferCards from './OfferCards'
 import FAQ from './FAQ'
@@ -7,7 +7,8 @@ import Words from './fx/Words'
 import LeadMath from './home/LeadMath'
 import Conversation from './home/Conversation'
 import ChapterRail from './home/ChapterRail'
-import { CLIENTS, OFFERS } from './offers'
+import WorkList from './home/WorkList'
+import { OFFERS } from './offers'
 
 const worker = OFFERS[0]
 const team = OFFERS[1]
@@ -160,23 +161,7 @@ export default function HomeSections() {
             <div className="gq-kicker">Delivered work</div>
             <h2 className="gq-h2"><Words text="Real businesses. Real sites we built." accent={3} /></h2>
           </div>
-          <div className="work-list" data-reveal>
-            {CLIENTS.map((c, i) => (
-              <div key={c.name} className="work-row gq-spot" style={{ ['--i' as string]: i }}>
-                <span className="work-n">{String(i + 1).padStart(2, '0')}</span>
-                <div className="work-main">
-                  <h3>{c.name}</h3>
-                  <p>{c.built}</p>
-                </div>
-                <div className="work-links">
-                  {c.study && <Link href={c.study}>Case study</Link>}
-                  <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${c.name}`}>
-                    Visit <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
+          <div data-reveal><WorkList /></div>
         </div>
       </Stop>
 
